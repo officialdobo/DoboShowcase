@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOBO — Do Or Be Outdone</title>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search);
+        var override = params.get("mode");
+        if (override === "simple" || override === "full") {
+          localStorage.setItem("dobo_mode_force", override);
+          sessionStorage.setItem("dobo_mode", override);
+        }
+        var mode = override || localStorage.getItem("dobo_mode_force") || sessionStorage.getItem("dobo_mode");
+        if (!mode) {
+          var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+          var slowNet = !!(conn && (conn.saveData || conn.effectiveType === "slow-2g" || conn.effectiveType === "2g"));
+          var lowCores = typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 2;
+          var lowMem = typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 2;
+
+          var t0 = performance.now();
+          var acc = 0;
+          for (var i = 1; i <= 200000; i++) {
+            acc += (i * 1.0001) % 97;
+          }
+          var cpuMs = performance.now() - t0;
+
+          mode = (reduced || slowNet || lowCores || lowMem || cpuMs > 20) ? "simple" : "full";
+          sessionStorage.setItem("dobo_mode", mode);
+        }
+        if (mode === "simple") {
+          location.replace("simple/");
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <meta name="description"
+    content="DOBO: a collection of free websites built to make workers, college students, and high schoolers more productive." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <!-- Preloader -->
+  <div class="loader" id="loader">
+    <div class="loader__inner">
+      <div class="loader__word">
+        <span>D</span><span>O</span><span>B</span><span>O</span>
+      </div>
+      <div class="loader__bar"><i></i></div>
+      <div class="loader__count mono"><span id="loaderCount">0</span>%</div>
+    </div>
+  </div>
+
+  <div class="noise"></div>
+  <div class="progress"><i id="progressBar"></i></div>
+  <div class="cursor" id="cursor"><span id="cursorLabel"></span></div>
+
+  <!-- Nav -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__logo">DOBO<sup>®</sup></a>
+    <nav class="nav__links">
+      <a href="#manifesto">Mission</a>
+      <a href="#audience">Who it's for</a>
+      <a href="#projects">Projects</a>
+      <a href="#creators">Creators</a>
+    </nav>
+    <a href="#projects" class="btn btn--small magnetic">Explore<span class="btn__arrow">→</span></a>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero__bg">
+        <div class="blob blob--1"></div>
+        <div class="blob blob--2"></div>
+        <div class="blob blob--3"></div>
+        <div class="grid-lines"></div>
+      </div>
+
+      <div class="hero__content">
+        <p class="eyebrow mono hero__eyebrow"><span class="dot"></span> The DOBO Showcase — Free tools, zero excuses</p>
+        <h1 class="hero__title">
+          <span class="line"><span class="split">Do or</span></span>
+          <span class="line"><span class="split">be <em class="outline">out</em>done.</span></span>
+        </h1>
+        <div class="hero__bottom">
+          <p class="hero__sub">A growing collection of <strong>100% free</strong> websites built by a crew of friends to
+            help workers, college students, and high schoolers get more done in less time.</p>
+          <a href="#projects" class="btn magnetic" data-cursor="Go">See the work <span class="btn__arrow">↓</span></a>
+        </div>
+      </div>
+
+      <div class="hero__scroll mono">
+        <span>Scroll</span>
+        <i></i>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <section class="marquee" aria-hidden="true">
+      <div class="marquee__track" id="marquee1">
+        <span>Free forever</span><b>✦</b><span>No sign-up walls</span><b>✦</b><span>Built for
+          speed</span><b>✦</b><span>Do or be outdone</span><b>✦</b>
+        <span>Free forever</span><b>✦</b><span>No sign-up walls</span><b>✦</b><span>Built for
+          speed</span><b>✦</b><span>Do or be outdone</span><b>✦</b>
+      </div>
+    </section>
+
+    <!-- MANIFESTO -->
+    <section class="manifesto" id="manifesto">
+      <p class="eyebrow mono">( 01 ) — The Mission</p>
+      <h2 class="manifesto__text" id="manifestoText">
+        Productivity tools shouldn't cost a subscription. We build fast, focused, beautifully simple websites that help
+        anyone — on a shift, in a lecture hall, or cramming at midnight — finish what matters. No paywalls. No clutter.
+        Just do it, or be outdone.
+      </h2>
+    </section>
+
+    <!-- AUDIENCE: stacking cards -->
+    <section class="audience" id="audience">
+      <div class="section-head">
+        <p class="eyebrow mono">( 02 ) — Who it's for</p>
+        <h2 class="section-title reveal-lines">Built for anyone<br />with too much to do.</h2>
+      </div>
+
+      <div class="stack">
+        <article class="stack__card" style="--c1:#c8ff3e;--c2:#2a3a00">
+          <div class="stack__num">01</div>
+          <div class="stack__body">
+            <p class="mono stack__tag">Workers</p>
+            <h3>Own your shift.</h3>
+            <p>Schedule planning, quick calculators, and task trackers that fit between meetings and get you out the
+              door on time.</p>
+            <ul class="chips">
+              <li>Scheduling</li>
+              <li>Task tracking</li>
+              <li>Focus timers</li>
+            </ul>
+          </div>
+          <div class="stack__art">
+            <div class="orb"></div><span class="stack__icon">⚡</span>
+          </div>
+        </article>
+
+        <article class="stack__card" style="--c1:#8b6cff;--c2:#1c1240">
+          <div class="stack__num">02</div>
+          <div class="stack__body">
+            <p class="mono stack__tag">College students</p>
+            <h3>Outsmart the syllabus.</h3>
+            <p>GPA planners, citation helpers, and study systems built for heavy course loads, part-time jobs, and very
+              little sleep.</p>
+            <ul class="chips">
+              <li>GPA planning</li>
+              <li>Study sessions</li>
+              <li>Deadlines</li>
+            </ul>
+          </div>
+          <div class="stack__art">
+            <div class="orb"></div><span class="stack__icon">🎓</span>
+          </div>
+        </article>
+
+        <article class="stack__card" style="--c1:#ff6b4a;--c2:#3a120a">
+          <div class="stack__num">03</div>
+          <div class="stack__body">
+            <p class="mono stack__tag">High schoolers</p>
+            <h3>Level up early.</h3>
+            <p>Homework organizers, flashcards, and grade trackers that build strong habits long before finals sneak up
+              on you.</p>
+            <ul class="chips">
+              <li>Homework</li>
+              <li>Flashcards</li>
+              <li>Grade tracking</li>
+            </ul>
+          </div>
+          <div class="stack__art">
+            <div class="orb"></div><span class="stack__icon">📚</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PROJECTS: horizontal scroll -->
+    <section class="projects" id="projects">
+      <div class="projects__pin">
+        <div class="projects__head">
+          <p class="eyebrow mono">( 03 ) — The Showcase</p>
+          <h2 class="section-title">The work.</h2>
+          <p class="projects__hint mono">Keep scrolling →</p>
+        </div>
+        <div class="projects__track" id="projectsTrack">
+          <!-- Filled by script.js -->
+        </div>
+        <div class="projects__progress"><i id="projectsProgress"></i></div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+      <div class="stat">
+        <div class="stat__num"><span class="counter" data-to="0" data-prefix="$">$0</span></div>
+        <p class="mono">Cost to use. Ever.</p>
+      </div>
+      <div class="stat">
+        <div class="stat__num"><span class="counter" id="projectCount" data-to="4">0</span></div>
+        <p class="mono">Free websites (and counting)</p>
+      </div>
+      <div class="stat">
+        <div class="stat__num"><span class="counter" data-to="3">0</span></div>
+        <p class="mono">Audiences we build for</p>
+      </div>
+      <div class="stat">
+        <div class="stat__num"><span class="counter" data-to="100" data-suffix="%">0</span></div>
+        <p class="mono">Ad-free focus</p>
+      </div>
+    </section>
+
+    <!-- CREATORS -->
+    <section class="creators" id="creators">
+      <div class="section-head">
+        <p class="eyebrow mono">( 04 ) — Meet the creators</p>
+        <h2 class="section-title reveal-lines">The people<br />who refuse to<br />be outdone.</h2>
+      </div>
+      <div class="creators__grid" id="creatorsGrid">
+        <!-- Filled by script.js -->
+      </div>
+    </section>
+
+    <!-- CTA / FOOTER -->
+    <section class="cta">
+      <p class="eyebrow mono">( 05 ) — Your move</p>
+      <h2 class="cta__title reveal-lines">Stop scrolling.<br />Start <em class="accent">doing.</em></h2>
+      <a href="#projects" class="btn btn--big magnetic" data-cursor="Go">Pick a tool <span
+          class="btn__arrow">→</span></a>
+    </section>
+
+    <footer class="footer">
+      <div class="footer__giant" id="footerGiant">
+        <span>D</span><span>O</span><span>B</span><span>O</span>
+      </div>
+      <div class="footer__row mono">
+        <span>© <span id="year"></span> DOBO Collective</span>
+        <span>Do Or Be Outdone</span>
+        <a href="simple/?mode=simple">Lite mode</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

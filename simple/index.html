@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOBO — Do Or Be Outdone (Lite)</title>
+  <meta name="description" content="DOBO: a collection of free websites built to make workers, college students, and high schoolers more productive." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <a href="#top" class="nav__logo">DOBO<sup>®</sup></a>
+    <nav class="nav__links">
+      <a href="#manifesto">Mission</a>
+      <a href="#audience">Who it's for</a>
+      <a href="#projects">Projects</a>
+      <a href="#creators">Creators</a>
+    </nav>
+    <a href="#projects" class="btn btn--small">Explore →</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow mono"><span class="dot"></span> The DOBO Showcase — Free tools, zero excuses</p>
+      <h1 class="hero__title">Do or<br />be <em class="outline">out</em>done.</h1>
+      <div class="hero__bottom">
+        <p class="hero__sub">A growing collection of <strong>100% free</strong> websites built by a crew of friends to help workers, college students, and high schoolers get more done in less time.</p>
+        <a href="#projects" class="btn">See the work ↓</a>
+      </div>
+    </section>
+
+    <section class="manifesto reveal" id="manifesto">
+      <p class="eyebrow mono">( 01 ) — The Mission</p>
+      <h2 class="manifesto__text">
+        Productivity tools shouldn't cost a <span class="accent">subscription</span>. We build fast, focused, beautifully simple websites that help <span class="accent">anyone</span> — on a shift, in a lecture hall, or cramming at midnight — finish what matters. No <span class="accent">paywalls</span>. No clutter. Just do it, or be <span class="accent">outdone</span>.
+      </h2>
+    </section>
+
+    <section class="section reveal" id="audience">
+      <div class="section__head">
+        <p class="eyebrow mono">( 02 ) — Who it's for</p>
+        <h2 class="section__title">Built for anyone with too much to do.</h2>
+      </div>
+
+      <div class="audience__grid">
+        <article class="acard" style="--c1:#c8ff3e">
+          <div class="acard__top">
+            <span class="mono acard__tag">01 · Workers</span>
+            <span class="acard__icon">⚡</span>
+          </div>
+          <h3>Own your shift.</h3>
+          <p>Schedule planning, quick calculators, and task trackers that fit between meetings and get you out the door on time.</p>
+          <ul class="chips"><li>Scheduling</li><li>Task tracking</li><li>Focus timers</li></ul>
+        </article>
+
+        <article class="acard" style="--c1:#8b6cff">
+          <div class="acard__top">
+            <span class="mono acard__tag">02 · College students</span>
+            <span class="acard__icon">🎓</span>
+          </div>
+          <h3>Outsmart the syllabus.</h3>
+          <p>GPA planners, citation helpers, and study systems built for heavy course loads, part-time jobs, and very little sleep.</p>
+          <ul class="chips"><li>GPA planning</li><li>Study sessions</li><li>Deadlines</li></ul>
+        </article>
+
+        <article class="acard" style="--c1:#ff6b4a">
+          <div class="acard__top">
+            <span class="mono acard__tag">03 · High schoolers</span>
+            <span class="acard__icon">📚</span>
+          </div>
+          <h3>Level up early.</h3>
+          <p>Homework organizers, flashcards, and grade trackers that build strong habits long before finals sneak up on you.</p>
+          <ul class="chips"><li>Homework</li><li>Flashcards</li><li>Grade tracking</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section reveal" id="projects">
+      <div class="section__head">
+        <p class="eyebrow mono">( 03 ) — The Showcase</p>
+        <h2 class="section__title">The work.</h2>
+      </div>
+      <div class="projects__grid" id="projectsGrid"></div>
+    </section>
+
+    <section class="stats reveal">
+      <div class="stat">
+        <div class="stat__num">$0</div>
+        <p class="mono">Cost to use. Ever.</p>
+      </div>
+      <div class="stat">
+        <div class="stat__num" id="projectCount">4</div>
+        <p class="mono">Free websites (and counting)</p>
+      </div>
+      <div class="stat">
+        <div class="stat__num">3</div>
+        <p class="mono">Audiences we build for</p>
+      </div>
+      <div class="stat">
+        <div class="stat__num">100%</div>
+        <p class="mono">Ad-free focus</p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="creators">
+      <div class="section__head">
+        <p class="eyebrow mono">( 04 ) — Meet the creators</p>
+        <h2 class="section__title">The people who refuse to be outdone.</h2>
+      </div>
+      <div class="creators__grid" id="creatorsGrid"></div>
+    </section>
+
+    <section class="cta reveal">
+      <p class="eyebrow mono">( 05 ) — Your move</p>
+      <h2 class="cta__title">Stop scrolling.<br />Start <em class="accent">doing.</em></h2>
+      <a href="#projects" class="btn btn--big">Pick a tool →</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__row mono">
+      <span>© <span id="year"></span> DOBO Collective</span>
+      <span>Lite Mode · Fast Load</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+    <div class="footer__force mono">
+      <a href="../?mode=full" title="Force full animations">force full</a>
+    </div>
+  </footer>
+
+  <script src="../data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
