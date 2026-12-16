@@ -157,7 +157,7 @@ section { position: relative; }
 /* Manifesto */
 .manifesto { padding: 22vh var(--pad); max-width: 1400px; }
 .manifesto__text { margin-top: 36px; font-family: var(--display); font-weight: 600; font-size: clamp(28px, 4.2vw, 68px); line-height: 1.12; letter-spacing: -0.03em; }
-.manifesto__text .w { opacity: .14; display: inline-block; }
+.manifesto__text .w { opacity: .38; display: inline-block; }
 .manifesto__text .w.hl { color: var(--accent); }
 
 /* ---------- Audience stack ---------- */

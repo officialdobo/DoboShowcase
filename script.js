@@ -238,8 +238,8 @@
 
   /* ---------------- Manifesto word scrub ---------------- */
   gsap.to(manifestoWords, {
-    opacity: 1, stagger: 0.1, ease: "none",
-    scrollTrigger: { trigger: "#manifestoText", start: "top 80%", end: "bottom 40%", scrub: true },
+    opacity: 1, stagger: 0.05, ease: "none",
+    scrollTrigger: { trigger: "#manifestoText", start: "top 90%", end: "center 55%", scrub: 0.4 },
   });
 
   /* ---------------- Line reveals ---------------- */
