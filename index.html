@@ -204,18 +204,21 @@
       </div>
     </section>
 
-    <!-- PROJECTS: horizontal scroll -->
+    <!-- PROJECTS: tool picker -->
     <section class="projects" id="projects">
-      <div class="projects__pin">
-        <div class="projects__head">
-          <p class="eyebrow mono">( 03 ) — The Showcase</p>
-          <h2 class="section-title">The work.</h2>
-          <p class="projects__hint mono">Keep scrolling →</p>
+      <div class="section-head projects__head">
+        <p class="eyebrow mono">( 03 ) — The Showcase</p>
+        <div class="projects__headrow">
+          <h2 class="section-title reveal-lines">Pick your<br />tool.</h2>
+          <div class="filters" id="projectFilters" role="toolbar" aria-label="Filter tools by audience"></div>
         </div>
-        <div class="projects__track" id="projectsTrack">
-          <!-- Filled by script.js -->
+      </div>
+      <div class="picker">
+        <div class="picker__side">
+          <ol class="picker__list" id="pickerList" role="listbox" aria-label="Tools"></ol>
+          <p class="picker__idea"><span class="dot"></span> More coming soon. Got an idea for a tool? If something slows you down every day, it's probably our next project.</p>
         </div>
-        <div class="projects__progress"><i id="projectsProgress"></i></div>
+        <div class="picker__stage" id="pickerStage" aria-live="polite"></div>
       </div>
     </section>
 
