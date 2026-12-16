@@ -82,7 +82,10 @@
   $("#year").textContent = new Date().getFullYear();
 
   /* ---------------- Graceful fallback ---------------- */
+  const startIntro = () => { window.__doboIntro = true; window.dispatchEvent(new Event("dobo:intro")); };
+
   if (!window.gsap || !window.ScrollTrigger) {
+    startIntro();
     $("#loader")?.remove();
     document.body.classList.remove("is-loading");
     return;
@@ -178,8 +181,9 @@
       document.body.classList.remove("is-loading");
       lenis?.start();
       ScrollTrigger.refresh();
+      startIntro();
     })
-    .to(".blob", { scale: 1, autoAlpha: 0.55, duration: 2, stagger: 0.15, ease: "expo.out" }, "-=0.9")
+    .to(".blob", { scale: 1, autoAlpha: 0.4, duration: 2, stagger: 0.15, ease: "expo.out" }, "-=0.9")
     .to(heroChars, { yPercent: 0, rotate: 0, duration: 1.3, stagger: 0.035, ease: "expo.out" }, "-=1.9")
     .to(".nav", { autoAlpha: 1, duration: 1 }, "-=1.1")
     .to([".hero__eyebrow", ".hero__sub", ".hero__bottom .btn", ".hero__scroll"], { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08, ease: "expo.out" }, "<");
@@ -293,6 +297,17 @@
     const meta = $(".pcard__meta", card);
     if (meta && i > 0) gsap.from(meta, { y: 40, autoAlpha: 0, ease: "none", scrollTrigger: { trigger: card, containerAnimation: hTween, start: "left 95%", end: "left 60%", scrub: true } });
   });
+
+  // Cursor-tracked light sheen on project frames
+  if (!isTouch) {
+    $$(".pcard__frame").forEach((frame) => {
+      frame.addEventListener("mousemove", (e) => {
+        const r = frame.getBoundingClientRect();
+        frame.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
+        frame.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
+      });
+    });
+  }
 
   /* ---------------- Stats counters ---------------- */
   $$(".counter").forEach((el) => {
