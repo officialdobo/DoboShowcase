@@ -18,36 +18,92 @@
     try { return url && url !== "#" ? new URL(url).host : "dobo.site"; } catch { return "dobo.site"; }
   };
 
-  const track = $("#projectsTrack");
-  track.innerHTML =
-    projects
-      .map((p, i) => `
-      <a class="pcard" href="${escapeHTML(p.url || "#")}" target="${p.url && p.url !== "#" ? "_blank" : "_self"}" rel="noopener"
-         data-cursor="Visit" style="--c1:${p.color1};--c2:${p.color2}">
-        <div class="pcard__frame">
-          <div class="pcard__chrome"><i></i><i></i><i></i><span>${escapeHTML(hostOf(p.url))}/${escapeHTML((p.name || "").toLowerCase())}</span></div>
-          ${p.image ? `<img class="pcard__img" src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)} preview" loading="lazy" />` : `
-          <div class="pcard__inner">
-            <div class="pcard__icon">${p.icon || "✦"}</div>
-            <div class="pcard__mock"><b></b><b></b><b></b></div>
+  /* Tool picker: list + preview, filtered by audience */
+  const isLive = (p) => !!(p.url && p.url !== "#");
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const audiences = ["All", ...new Set(projects.map((p) => p.audience).filter(Boolean))];
+  $("#projectFilters").innerHTML = audiences
+    .map((a, i) => `<button type="button" class="filter${i ? "" : " is-on"}" data-aud="${escapeHTML(a)}" aria-pressed="${!i}">${escapeHTML(a)}</button>`)
+    .join("");
+
+  $("#pickerList").innerHTML = projects
+    .map((p, i) => `
+      <li><button type="button" class="pick" role="option" data-i="${i}" aria-selected="false" style="--c1:${p.color1}">
+        <span class="pick__num mono">${pad2(i + 1)}</span>
+        <span class="pick__name">${escapeHTML(p.name)}</span>
+        <span class="pick__aud mono">${escapeHTML(p.audience || "")}</span>
+        <span class="pick__status mono ${isLive(p) ? "is-live" : ""}">${isLive(p) ? "Live" : "Soon"}</span>
+      </button></li>`)
+    .join("");
+
+  $("#pickerStage").innerHTML = projects
+    .map((p, i) => `
+      <article class="preview" data-i="${i}" style="--c1:${p.color1};--c2:${p.color2}">
+        <div class="preview__frame">
+          <div class="preview__chrome"><i></i><i></i><i></i><span>${escapeHTML(hostOf(p.url))}</span></div>
+          ${p.image ? `<img class="preview__img" src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)} preview" loading="lazy" />` : `
+          <div class="preview__screen">
+            <div class="preview__icon">${p.icon || "✦"}</div>
+            <div class="preview__mock"><b></b><b></b><b></b></div>
           </div>`}
-          <div class="pcard__index">${String(i + 1).padStart(2, "0")}</div>
+          <div class="preview__index">${pad2(i + 1)}</div>
         </div>
-        <div class="pcard__meta">
-          <div>
+        <div class="preview__meta">
+          <div class="preview__top">
             <h3>${escapeHTML(p.name)}</h3>
-            <p>${escapeHTML(p.tagline)}</p>
-            <ul class="pcard__tags">${(p.tags || []).map((t) => `<li>${escapeHTML(t)}</li>`).join("")}</ul>
+            <span class="mono preview__aud">${escapeHTML(p.audience || "")}</span>
           </div>
-          <span class="mono pcard__aud">${escapeHTML(p.audience || "")}</span>
+          <p>${escapeHTML(p.tagline)}</p>
+          <ul class="preview__tags">${(p.tags || []).map((t) => `<li>${escapeHTML(t)}</li>`).join("")}</ul>
+          ${isLive(p)
+            ? `<a class="btn preview__cta magnetic" href="${escapeHTML(p.url)}" target="_blank" rel="noopener" data-cursor="Open">Open ${escapeHTML(p.name)} <span class="btn__arrow">↗</span></a>`
+            : `<span class="preview__soon mono">In the workshop — coming soon</span>`}
         </div>
-      </a>`)
-      .join("") +
-    `<div class="pcard pcard--end">
-       <p class="mono" style="color:var(--accent)">More coming soon</p>
-       <h3>Got an idea for a tool?</h3>
-       <p>We're always building the next thing. If something slows you down every day, it's probably our next project.</p>
-     </div>`;
+      </article>`)
+    .join("");
+
+  const picks = $$(".pick"), previews = $$(".preview");
+  let current = -1;
+  const select = (i, { focus = false } = {}) => {
+    if (i === current || i < 0) return;
+    const prev = previews[current], next = previews[i];
+    picks.forEach((b) => { const on = +b.dataset.i === i; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", on); });
+    if (focus) picks[i].focus();
+    current = i;
+    if (window.gsap && prev) {
+      gsap.to(prev, { autoAlpha: 0, y: -20, scale: 0.97, duration: 0.35, ease: "power2.in", onComplete: () => prev.classList.remove("is-active") });
+      next.classList.add("is-active");
+      gsap.fromTo(next, { autoAlpha: 0, y: 30, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, delay: 0.15, ease: "expo.out" });
+      gsap.fromTo($$(".preview__meta > *", next), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.05, delay: 0.25, ease: "expo.out" });
+    } else {
+      previews.forEach((el, j) => el.classList.toggle("is-active", j === i));
+    }
+  };
+  const visiblePicks = () => picks.filter((b) => !b.closest("li").hidden);
+  picks.forEach((b) => {
+    const i = +b.dataset.i;
+    b.addEventListener("click", () => select(i));
+    b.addEventListener("focus", () => select(i));
+    if (!isTouch) b.addEventListener("mouseenter", () => select(i));
+    b.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      e.preventDefault();
+      const vis = visiblePicks(), at = vis.indexOf(b);
+      const to = vis[(at + (e.key === "ArrowDown" ? 1 : -1) + vis.length) % vis.length];
+      select(+to.dataset.i, { focus: true });
+    });
+  });
+  $$(".filter").forEach((f) => f.addEventListener("click", () => {
+    const aud = f.dataset.aud;
+    $$(".filter").forEach((x) => { const on = x === f; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on); });
+    projects.forEach((p, i) => {
+      const show = aud === "All" || p.audience === aud;
+      picks[i].closest("li").hidden = !show;
+      previews[i].classList.toggle("is-filtered", !show);
+    });
+    if (picks[current]?.closest("li").hidden) { const first = visiblePicks()[0]; if (first) select(+first.dataset.i); }
+  }));
+  select(0);
 
   const countEl = $("#projectCount");
   if (countEl) { countEl.dataset.to = projects.length; }
@@ -82,7 +138,10 @@
   $("#year").textContent = new Date().getFullYear();
 
   /* ---------------- Graceful fallback ---------------- */
+  const startIntro = () => { window.__doboIntro = true; window.dispatchEvent(new Event("dobo:intro")); };
+
   if (!window.gsap || !window.ScrollTrigger) {
+    startIntro();
     $("#loader")?.remove();
     document.body.classList.remove("is-loading");
     return;
@@ -178,8 +237,9 @@
       document.body.classList.remove("is-loading");
       lenis?.start();
       ScrollTrigger.refresh();
+      startIntro();
     })
-    .to(".blob", { scale: 1, autoAlpha: 0.55, duration: 2, stagger: 0.15, ease: "expo.out" }, "-=0.9")
+    .to(".blob", { scale: 1, autoAlpha: 0.4, duration: 2, stagger: 0.15, ease: "expo.out" }, "-=0.9")
     .to(heroChars, { yPercent: 0, rotate: 0, duration: 1.3, stagger: 0.035, ease: "expo.out" }, "-=1.9")
     .to(".nav", { autoAlpha: 1, duration: 1 }, "-=1.1")
     .to([".hero__eyebrow", ".hero__sub", ".hero__bottom .btn", ".hero__scroll"], { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08, ease: "expo.out" }, "<");
@@ -234,8 +294,8 @@
 
   /* ---------------- Manifesto word scrub ---------------- */
   gsap.to(manifestoWords, {
-    opacity: 1, stagger: 0.1, ease: "none",
-    scrollTrigger: { trigger: "#manifestoText", start: "top 80%", end: "bottom 40%", scrub: true },
+    opacity: 1, stagger: 0.05, ease: "none",
+    scrollTrigger: { trigger: "#manifestoText", start: "top 90%", end: "center 55%", scrub: 0.4 },
   });
 
   /* ---------------- Line reveals ---------------- */
@@ -266,33 +326,36 @@
     }
   });
 
-  /* ---------------- Projects: horizontal pinned scroll ---------------- */
-  const getDist = () => Math.max(0, track.scrollWidth - innerWidth);
-  const hTween = gsap.to(track, {
-    x: () => -getDist(), ease: "none",
-    scrollTrigger: {
-      trigger: "#projects", start: "top top", end: () => "+=" + getDist(),
-      pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
-      onUpdate: (self) => gsap.set("#projectsProgress", { scaleX: self.progress }),
-    },
-  });
-
-  gsap.from(".projects__head > *", {
-    y: 60, autoAlpha: 0, stagger: 0.1, duration: 1.2, ease: "expo.out",
+  /* ---------------- Projects: tool picker ---------------- */
+  gsap.from([".projects__head .eyebrow", ".filter"], {
+    y: 30, autoAlpha: 0, stagger: 0.05, duration: 1, ease: "expo.out",
     scrollTrigger: { trigger: "#projects", start: "top 75%" },
   });
-
-  $$(".pcard").forEach((card, i) => {
-    const frame = $(".pcard__frame", card) || card;
-    if (i > 0) gsap.fromTo(frame,
-      { clipPath: "inset(12% 12% 12% 12% round 22px)", scale: 0.85, rotateY: -12 },
-      { clipPath: "inset(0% 0% 0% 0% round 22px)", scale: 1, rotateY: 0, ease: "none",
-        scrollTrigger: { trigger: card, containerAnimation: hTween, start: "left 105%", end: "left 45%", scrub: true } });
-    const icon = $(".pcard__icon", card);
-    if (icon) gsap.fromTo(icon, { x: -80 }, { x: 80, ease: "none", scrollTrigger: { trigger: card, containerAnimation: hTween, start: "left right", end: "right left", scrub: true } });
-    const meta = $(".pcard__meta", card);
-    if (meta && i > 0) gsap.from(meta, { y: 40, autoAlpha: 0, ease: "none", scrollTrigger: { trigger: card, containerAnimation: hTween, start: "left 95%", end: "left 60%", scrub: true } });
+  gsap.from(".picker__list li, .picker__idea", {
+    y: 50, autoAlpha: 0, stagger: 0.08, duration: 1.1, ease: "expo.out",
+    scrollTrigger: { trigger: ".picker", start: "top 80%" },
   });
+  gsap.from(".picker__stage", {
+    y: 80, rotateX: 12, autoAlpha: 0, transformPerspective: 1400, transformOrigin: "50% 100%", duration: 1.5, ease: "expo.out",
+    scrollTrigger: { trigger: ".picker", start: "top 80%" },
+  });
+
+  // Preview frame: gentle 3D tilt + light sheen following the cursor
+  if (!isTouch) {
+    $$(".preview__frame").forEach((frame) => {
+      const rx = gsap.quickTo(frame, "rotationX", { duration: 0.8, ease: "power3" });
+      const ry = gsap.quickTo(frame, "rotationY", { duration: 0.8, ease: "power3" });
+      gsap.set(frame, { transformPerspective: 1600 });
+      frame.addEventListener("mousemove", (e) => {
+        const r = frame.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        frame.style.setProperty("--mx", px * 100 + "%");
+        frame.style.setProperty("--my", py * 100 + "%");
+        ry((px - 0.5) * 8); rx((0.5 - py) * 8);
+      });
+      frame.addEventListener("mouseleave", () => { rx(0); ry(0); });
+    });
+  }
 
   /* ---------------- Stats counters ---------------- */
   $$(".counter").forEach((el) => {

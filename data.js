@@ -73,7 +73,7 @@ window.DOBO_CREATORS = [
     color: "#8b6cff"
   },
   {
-    name: "Creator Three",
+    name: "Èwan Abhulimen",
     role: "Product · Research",
     bio: "Talks to students and workers to find what actually slows them down.",
     photo: "",

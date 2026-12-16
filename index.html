@@ -38,6 +38,7 @@
       } catch (e) { }
     })();
   </script>
+  <meta name="theme-color" content="#07070a" />
   <meta name="description"
     content="DOBO: a collection of free websites built to make workers, college students, and high schoolers more productive." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,6 +46,15 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 </head>
 
@@ -84,10 +94,12 @@
         <div class="blob blob--2"></div>
         <div class="blob blob--3"></div>
         <div class="grid-lines"></div>
+        <div class="stage stage--hero" data-scene="hero" aria-hidden="true"></div>
+        <div class="hero__vignette"></div>
       </div>
 
       <div class="hero__content">
-        <p class="eyebrow mono hero__eyebrow"><span class="dot"></span> The DOBO Showcase — Free tools, zero excuses</p>
+        <p class="eyebrow mono hero__eyebrow pill"><span class="dot"></span> The DOBO Showcase — Free tools, zero excuses</p>
         <h1 class="hero__title">
           <span class="line"><span class="split">Do or</span></span>
           <span class="line"><span class="split">be <em class="outline">out</em>done.</span></span>
@@ -148,6 +160,7 @@
           </div>
           <div class="stack__art">
             <div class="orb"></div><span class="stack__icon">⚡</span>
+            <div class="stage" data-scene="knot" aria-hidden="true"></div>
           </div>
         </article>
 
@@ -166,6 +179,7 @@
           </div>
           <div class="stack__art">
             <div class="orb"></div><span class="stack__icon">🎓</span>
+            <div class="stage" data-scene="crystal" aria-hidden="true"></div>
           </div>
         </article>
 
@@ -184,23 +198,27 @@
           </div>
           <div class="stack__art">
             <div class="orb"></div><span class="stack__icon">📚</span>
+            <div class="stage" data-scene="books" aria-hidden="true"></div>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- PROJECTS: horizontal scroll -->
+    <!-- PROJECTS: tool picker -->
     <section class="projects" id="projects">
-      <div class="projects__pin">
-        <div class="projects__head">
-          <p class="eyebrow mono">( 03 ) — The Showcase</p>
-          <h2 class="section-title">The work.</h2>
-          <p class="projects__hint mono">Keep scrolling →</p>
+      <div class="section-head projects__head">
+        <p class="eyebrow mono">( 03 ) — The Showcase</p>
+        <div class="projects__headrow">
+          <h2 class="section-title reveal-lines">Pick your<br />tool.</h2>
+          <div class="filters" id="projectFilters" role="toolbar" aria-label="Filter tools by audience"></div>
         </div>
-        <div class="projects__track" id="projectsTrack">
-          <!-- Filled by script.js -->
+      </div>
+      <div class="picker">
+        <div class="picker__side">
+          <ol class="picker__list" id="pickerList" role="listbox" aria-label="Tools"></ol>
+          <p class="picker__idea"><span class="dot"></span> More coming soon. Got an idea for a tool? If something slows you down every day, it's probably our next project.</p>
         </div>
-        <div class="projects__progress"><i id="projectsProgress"></i></div>
+        <div class="picker__stage" id="pickerStage" aria-live="polite"></div>
       </div>
     </section>
 
@@ -226,6 +244,7 @@
 
     <!-- CREATORS -->
     <section class="creators" id="creators">
+      <div class="stage stage--glow" aria-hidden="true"><div class="stage__sticky" data-scene="glow"></div></div>
       <div class="section-head">
         <p class="eyebrow mono">( 04 ) — Meet the creators</p>
         <h2 class="section-title reveal-lines">The people<br />who refuse to<br />be outdone.</h2>
@@ -237,6 +256,7 @@
 
     <!-- CTA / FOOTER -->
     <section class="cta">
+      <div class="stage stage--cta" data-scene="ring" aria-hidden="true"></div>
       <p class="eyebrow mono">( 05 ) — Your move</p>
       <h2 class="cta__title reveal-lines">Stop scrolling.<br />Start <em class="accent">doing.</em></h2>
       <a href="#projects" class="btn btn--big magnetic" data-cursor="Go">Pick a tool <span
@@ -262,6 +282,8 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script src="data.js"></script>
   <script src="script.js"></script>
+  <script type="module" src="three-scene.js"></script>
+  <script type="module" src="liquid-cursor.js"></script>
 </body>
 
 </html>
