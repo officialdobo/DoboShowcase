@@ -2,6 +2,7 @@
    DOBO SHOWCASE — 3D layer (Three.js)
    - Hero: liquid-chrome blob with orbit rings and particles
    - Audience cards: one glossy object per audience
+   - Creators: glowing blob that travels as you scroll
    - CTA: slow chrome ring
    Every scene pauses when off screen. If WebGL is missing,
    nothing here runs and the CSS visuals stay in place.
@@ -117,20 +118,8 @@ float snoise(vec3 v){
   return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
 }`;
 
-/* ---------- Hero: liquid chrome blob ---------- */
-function heroScene(stage) {
-  const { scene, camera } = stage;
-  const group = new THREE.Group();
-  scene.add(group);
-
-  const uniforms = {
-    uTime: { value: 0 }, uAmp: { value: 0.12 }, uFreq: { value: 0.85 },
-    uMouse: { value: new THREE.Vector2() },
-    uC1: { value: LIME.clone() }, uC2: { value: VIOLET.clone() }, uC3: { value: EMBER.clone() },
-  };
-  const blobMat = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: /* glsl */ `
+/* ---------- Shared blob vertex shader: noise-displaced sphere ---------- */
+const BLOB_VERT = /* glsl */ `
       uniform float uTime, uAmp, uFreq; uniform vec2 uMouse;
       varying vec3 vN; varying vec3 vV; varying float vNoise;
       ${NOISE}
@@ -152,7 +141,22 @@ function heroScene(stage) {
         vN = normalize(mat3(modelMatrix) * n);
         vV = normalize(cameraPosition - wp.xyz);
         gl_Position = projectionMatrix * viewMatrix * wp;
-      }`,
+      }`;
+
+/* ---------- Hero: liquid chrome blob ---------- */
+function heroScene(stage) {
+  const { scene, camera } = stage;
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const uniforms = {
+    uTime: { value: 0 }, uAmp: { value: 0.12 }, uFreq: { value: 0.85 },
+    uMouse: { value: new THREE.Vector2() },
+    uC1: { value: LIME.clone() }, uC2: { value: VIOLET.clone() }, uC3: { value: EMBER.clone() },
+  };
+  const blobMat = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: BLOB_VERT,
     fragmentShader: /* glsl */ `
       uniform float uTime; uniform vec3 uC1, uC2, uC3;
       varying vec3 vN; varying vec3 vV; varying float vNoise;
@@ -294,6 +298,116 @@ function glowTexture() {
   return tex;
 }
 
+/* ---------- Creators: glowing blob that travels with scroll ---------- */
+function glowScene(stage) {
+  const { scene, camera } = stage;
+  const section = stage.container.closest(".creators") || stage.container;
+  let cols = (window.DOBO_CREATORS || []).map((c) => new THREE.Color(c.color || "#c8ff3e"));
+  if (cols.length < 2) cols = [LIME, VIOLET, EMBER];
+
+  const uniforms = {
+    uTime: { value: 0 }, uAmp: { value: 0.14 }, uFreq: { value: 1.05 },
+    uMouse: { value: new THREE.Vector2() },
+    uA: { value: cols[0].clone() }, uB: { value: cols[1].clone() },
+  };
+  const mat = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: BLOB_VERT,
+    fragmentShader: /* glsl */ `
+      uniform float uTime; uniform vec3 uA, uB;
+      varying vec3 vN; varying vec3 vV; varying float vNoise;
+      void main(){
+        vec3 n = normalize(vN), v = normalize(vV);
+        float facing = max(dot(n, v), 0.);
+        float fr = pow(1. - facing, 2.2);
+        float bands = .5 + .5 * sin(vNoise * 9. + uTime * 1.1);
+        vec3 col = mix(uA * .62, uB * .7, bands * .3);            // luminous gel body
+        col += mix(uA, vec3(1.), .35) * pow(facing, 3.) * .75;      // hot core
+        col += mix(uA, vec3(1.), .2) * fr * 1.5;                    // glowing rim
+        col = col / (1. + col * .35);
+        gl_FragColor = vec4(col, 1.);
+      }`,
+  });
+
+  const mover = new THREE.Group();     // position + stretch along motion
+  const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1, small ? 24 : 40), mat);
+  const tex = glowTexture();
+  const halo = (scale, opacity) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: cols[0], transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    sp.scale.setScalar(scale);
+    sp.renderOrder = -1;
+    return sp;
+  };
+  const haloWide = halo(9, 0.5), haloNear = halo(3.4, 0.8);
+  scene.add(haloWide, mover);
+  mover.add(haloNear, blob);
+
+  // Comet trail: sprites that follow recent positions
+  const TRAIL = small ? 10 : 18;
+  const trail = Array.from({ length: TRAIL }, () => { const sp = halo(1, 0); scene.add(sp); return sp; });
+  const history = [];
+
+  let vw = 1, vh = 1, size = 1;
+  stage.onResize = () => {
+    vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+    vw = vh * camera.aspect;
+    size = Math.min(vh * 0.15, vw * 0.2);
+  };
+  stage.onResize();
+
+  const pos = new THREE.Vector2(vw * 0.3, vh * 0.3), prev = pos.clone(), tmpC = new THREE.Color();
+  let stretch = 0, angle = 0, first = true;
+
+  return (t) => {
+    const r = section.getBoundingClientRect();
+    const p = Math.min(Math.max((innerHeight - r.top) / (r.height + innerHeight), 0), 1);
+
+    // Path: a sweeping S-curve across the section, wide on desktop, tighter on phones
+    const ax = camera.aspect > 1 ? 0.34 : 0.26;
+    const tx = Math.sin(p * Math.PI * 2.4 + 0.6) * vw * ax + pointer.sx * 0.4;
+    const ty = Math.cos(p * Math.PI * 1.7) * vh * 0.26 + pointer.sy * 0.25;
+    if (first) { pos.set(tx, ty); prev.copy(pos); first = false; }
+    pos.x += (tx - pos.x) * 0.06;
+    pos.y += (ty - pos.y) * 0.06;
+
+    // Squash and stretch along the direction of travel
+    const dx = pos.x - prev.x, dy = pos.y - prev.y, speed = Math.hypot(dx, dy);
+    if (speed > 0.002) angle = Math.atan2(dy, dx);
+    stretch += (Math.min(speed * 6, 0.45) - stretch) * 0.15;
+    prev.copy(pos);
+
+    mover.position.set(pos.x, pos.y, 0);
+    mover.rotation.z = angle;
+    mover.scale.set(size * (1 + stretch), size * (1 - stretch * 0.45), size);
+    blob.rotation.set(t * 0.21, t * 0.17, 0);
+    haloWide.position.set(pos.x, pos.y, -0.5);
+
+    // Colour walks through the creators' card colours as you scroll
+    const f = p * (cols.length - 1), i = Math.min(Math.floor(f), cols.length - 2), k = f - i;
+    const e = k * k * (3 - 2 * k);
+    uniforms.uA.value.copy(cols[i]).lerp(cols[i + 1], e);
+    uniforms.uB.value.copy(cols[Math.min(i + 1, cols.length - 1)]).lerp(cols[(i + 2) % cols.length], e);
+    tmpC.copy(uniforms.uA.value);
+    haloWide.material.color.copy(tmpC);
+    haloNear.material.color.copy(tmpC);
+
+    uniforms.uTime.value = t;
+    uniforms.uAmp.value = 0.13 + 0.03 * Math.sin(t * 0.8) + Math.min(Math.abs(scrollV) * 0.006, 0.22);
+    uniforms.uMouse.value.set(pointer.sx, pointer.sy);
+
+    history.unshift(pos.x, pos.y);
+    if (history.length > TRAIL * 4) history.length = TRAIL * 4;
+    trail.forEach((sp, j) => {
+      const h = Math.min(j * 4, history.length - 2);
+      sp.position.set(history[h], history[h + 1], -0.2);
+      const fade = 1 - j / TRAIL;
+      sp.material.color.copy(tmpC);
+      sp.material.opacity = fade * fade * 0.45 * Math.min(speed * 40, 1);
+      sp.scale.setScalar(size * (2.6 * fade + 0.4));
+    });
+  };
+}
+
 /* ---------- Audience objects ---------- */
 function glossy(color, extra = {}) {
   return new THREE.MeshPhysicalMaterial({
@@ -381,7 +495,9 @@ if (webglOK) {
   try {
     const hero = document.querySelector("[data-scene='hero']");
     if (hero) createStage(hero, { env: false, build: heroScene });
-    document.querySelectorAll("[data-scene]:not([data-scene='hero'])").forEach((el) => {
+    const glow = document.querySelector("[data-scene='glow']");
+    if (glow) createStage(glow, { env: false, z: 10, build: glowScene });
+    document.querySelectorAll("[data-scene]:not([data-scene='hero']):not([data-scene='glow'])").forEach((el) => {
       const build = SCENES[el.dataset.scene];
       if (!build) return;
       const z = el.dataset.scene === "ring" ? 8.5 : 6.3;

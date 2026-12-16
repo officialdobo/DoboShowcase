@@ -376,8 +376,17 @@ section { position: relative; }
 .stat { transition: background .5s; }
 .stat:hover { background: radial-gradient(80% 120% at 50% 0%, rgba(200,255,62,.06), transparent 70%); }
 
-/* Creators */
+/* Creators: glowing blob travels behind frosted-glass cards */
+.creators { isolation: isolate; }
+.creators > .section-head, .creators__grid { position: relative; z-index: 1; }
+.stage--glow { z-index: 0; }
+.stage__sticky { position: sticky; top: 0; width: 100%; height: 100vh; }
 .ccard { border-color: transparent; box-shadow: var(--shadow-lg); }
+html.has-3d .ccard {
+  background: rgba(14,14,19,.5);
+  backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
+}
+html.has-3d .ccard__photo { background: radial-gradient(circle at 50% 120%, var(--c) 0%, transparent 60%), rgba(17,17,22,.35); }
 
 /* CTA: chrome ring behind the headline */
 .cta { overflow: hidden; isolation: isolate; }
