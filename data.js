@@ -52,7 +52,7 @@ window.DOBO_PROJECTS = [
     tagline: "Break one big goal into 8 pillars and 64 daily actions with the Harada method, the 64-cell goal chart Shohei Ohtani filled out in high school.",
     audience: "Everyone",
     tags: ["Goal Setting", "Harada Method", "Habits"],
-    url: "#",
+    url: "https://harada64.vercel.app",
     color1: "#ffb84a",
     color2: "#2e1c00",
     icon: "🎯"
