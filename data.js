@@ -53,6 +53,7 @@ window.DOBO_PROJECTS = [
     audience: "Everyone",
     tags: ["Goal Setting", "Harada Method", "Habits"],
     url: "https://harada64.vercel.app",
+    guide: "harada64/",
     color1: "#ffb84a",
     color2: "#2e1c00",
     icon: "🎯"

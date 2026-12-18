@@ -56,7 +56,7 @@
           <p>${escapeHTML(p.tagline)}</p>
           <ul class="preview__tags">${(p.tags || []).map((t) => `<li>${escapeHTML(t)}</li>`).join("")}</ul>
           ${isLive(p)
-            ? `<a class="btn preview__cta magnetic" href="${escapeHTML(p.url)}" target="_blank" rel="noopener" data-cursor="Open">Open ${escapeHTML(p.name)} <span class="btn__arrow">↗</span></a>`
+            ? `<a class="btn preview__cta magnetic" href="${escapeHTML(p.url)}" target="_blank" rel="noopener" data-cursor="Open">Open ${escapeHTML(p.name)} <span class="btn__arrow">↗</span></a>${p.guide ? `<a class="preview__guide" href="${escapeHTML(p.guide)}" data-cursor="Learn">See how it works →</a>` : ""}`
             : `<span class="preview__soon mono">In the workshop — coming soon</span>`}
         </div>
       </article>`)
