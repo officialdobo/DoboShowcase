@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How Harada64 works — DOBO</title>
+  <meta name="description" content="An interactive, animated walkthrough of Harada64: one goal, 8 pillars and 64 daily actions on the Harada method chart Shohei Ohtani used in high school." />
+  <meta name="theme-color" content="#07070a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tour.css" />
+</head>
+<body>
+  <!-- Page header -->
+  <header class="top">
+    <a class="top__back" href="../#projects">← DOBO</a>
+    <div class="top__title">
+      <span class="top__eyebrow mono">Walkthrough</span>
+      <strong>How Harada64 works</strong>
+    </div>
+    <a class="top__open" href="https://harada64.vercel.app" target="_blank" rel="noopener">Open Harada64 ↗</a>
+  </header>
+
+  <main class="tour">
+    <!-- LEFT: a working copy of the app -->
+    <section class="stage-wrap" aria-label="Harada64 preview">
+      <div class="stage" id="stage">
+        <div class="app" id="app" data-theme="paper" data-accent="sumi">
+          <!-- App bar -->
+          <div class="appbar" data-spot="appbar">
+            <div class="appbar__left">
+              <span class="logo" data-spot="logo"><i class="logo__mark"></i>HARADA<small>64</small></span>
+              <div class="tabs" id="tabs" data-spot="tabs"></div>
+              <button class="ab-btn" id="btnNewGrid" data-spot="newgrid" type="button"><span class="ic">+</span><span class="lbl">New Grid</span></button>
+              <button class="ab-btn" id="btnAi" data-spot="ai" type="button"><span class="ic">✦</span><span class="lbl">AI Import</span></button>
+            </div>
+            <div class="appbar__right">
+              <button class="ab-btn" id="btnGraph" data-spot="graph" type="button"><span class="ic">⌬</span><span class="lbl" id="graphLbl">Graph</span></button>
+              <button class="ab-btn ab-search" id="btnSearch" data-spot="search" type="button"><span class="ic">⌕</span><kbd>⌘K</kbd></button>
+              <button class="ab-btn" id="btnJournal" data-spot="journal" type="button"><span class="ic">▤</span><span class="lbl">Journal</span></button>
+              <button class="ab-btn ab-round" id="btnHelp" data-spot="help" type="button" aria-label="Keyboard shortcuts">?</button>
+              <button class="avatar" id="btnProfile" data-spot="profile" type="button" aria-label="Profile">AR</button>
+            </div>
+          </div>
+          <!-- Horizon bar -->
+          <div class="horizon" id="horizon" data-spot="horizon">
+            <span class="horizon__text mono" id="horizonText"></span>
+            <span class="horizon__pace mono" id="horizonPace"></span>
+            <div class="horizon__track"><i class="horizon__fill" id="horizonFill"></i><i class="horizon__tick" id="horizonTick"></i></div>
+          </div>
+          <!-- Workspace -->
+          <div class="workspace" id="workspace">
+            <div class="board-frame" id="boardFrame">
+              <div class="board" id="board" data-spot="board"></div>
+            </div>
+            <div class="minimap" id="minimap" data-spot="minimap" hidden>
+              <div class="minimap__head mono"><span id="minimapLabel"></span><button type="button" id="btnOverview">Overview <kbd>Esc</kbd></button></div>
+              <div class="minimap__grid" id="minimapGrid"></div>
+            </div>
+            <div class="graph" id="graph" hidden>
+              <div class="graph__bar mono"><span><i class="dot"></i> Constellation graph · <b id="graphCount">1</b> <span id="graphNoun">node</span></span><button type="button" id="btnLink">Link Grids</button></div>
+              <svg class="graph__links" id="graphLinks"></svg>
+              <div class="graph__nodes" id="graphNodes"></div>
+              <div class="graph__hub">GOALS<small id="graphHub">1 HARADA64</small></div>
+            </div>
+          </div>
+
+          <!-- Overlays -->
+          <div class="scrim" id="scrim" hidden></div>
+          <aside class="drawer" id="inspector" hidden aria-label="Cell inspector"></aside>
+          <aside class="drawer drawer--left" id="journal" hidden aria-label="Reflection journal"></aside>
+          <div class="modal" id="aiModal" hidden aria-label="AI import"></div>
+          <div class="modal modal--sm" id="newGridModal" hidden aria-label="Create new grid"></div>
+          <div class="modal modal--sm" id="helpModal" hidden aria-label="Keyboard shortcuts"></div>
+          <div class="palette" id="palette" hidden aria-label="Command palette"></div>
+          <aside class="drawer" id="profile" hidden aria-label="Profile"></aside>
+          <div class="toast mono" id="toast" hidden></div>
+        </div>
+        <!-- Ghost cursor used by the animated demos -->
+        <div class="ghost" id="ghost" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l15 9-6.5 1.6L9.8 20z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span class="ghost__ring"></span>
+          <span class="ghost__label mono" id="ghostLabel"></span>
+        </div>
+        <div class="spots" id="spots" aria-hidden="true"></div>
+        <div class="spot-pop" id="spotPop" hidden></div>
+      </div>
+      <div class="stage-tools">
+        <button type="button" class="chip" id="btnReplay">↻ Replay demo</button>
+        <button type="button" class="chip" id="btnExplore" aria-pressed="false">◎ Look around</button>
+        <button type="button" class="chip" id="btnReset">Reset preview</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: the guide -->
+    <section class="guide" aria-label="Guide">
+      <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
+      <div class="step" id="step" aria-live="polite">
+        <p class="step__num mono" id="stepNum"></p>
+        <h1 class="step__title" id="stepTitle"></h1>
+        <div class="step__body" id="stepBody"></div>
+        <div class="task" id="task">
+          <span class="task__check" id="taskCheck"></span>
+          <div><p class="task__label mono">Try it</p><p class="task__text" id="taskText"></p></div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button type="button" class="nav-btn" id="btnPrev">← Back</button>
+        <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+        <button type="button" class="nav-btn nav-btn--next" id="btnNext">Next →</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="tour.js"></script>
+</body>
+</html>
