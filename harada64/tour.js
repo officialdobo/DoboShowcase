@@ -907,7 +907,7 @@ P1
           <li><b>Check</b> the horizon to see if you’re on pace.</li>
           <li><b>Look back</b> in the journal, which writes itself.</li></ul>
           <p>Press <b>Look around</b> under the preview whenever you want a reminder of what any button does.</p>
-          <p><a class="top__open" style="display:inline-block;margin-top:6px" href="https://harada64.vercel.app" target="_blank" rel="noopener">Start your 64 ↗</a></p>`,
+          <p><a class="top__open" style="display:inline-block;margin-top:6px" href="https://harada64.officialdobo.xyz" target="_blank" rel="noopener">Start your 64 ↗</a></p>`,
       demo: async (tok) => {
         ensureStarter(); const tl = animateBuild(); if (tl) await sleep(tl.duration() * 1000, tok);
         await ghostTo(cellEls["4_4"], tok, { label: "Start in the centre" }); await sleep(1200, tok);
@@ -921,7 +921,7 @@ P1
   nav.innerHTML = CH.map((c, i) => `<button type="button" data-i="${i}" title="${esc(c.t)}" aria-label="Chapter ${i + 1}: ${esc(c.t)}">${i + 1}</button>`).join("");
   nav.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
   $("#btnPrev").addEventListener("click", () => go(cur - 1));
-  $("#btnNext").addEventListener("click", () => (cur === CH.length - 1 ? window.open("https://harada64.vercel.app", "_blank", "noopener") : go(cur + 1)));
+  $("#btnNext").addEventListener("click", () => (cur === CH.length - 1 ? window.open("https://harada64.officialdobo.xyz", "_blank", "noopener") : go(cur + 1)));
   $("#btnReplay").addEventListener("click", runDemo);
   $("#btnReset").addEventListener("click", () => {
     cancelDemo(); closeOverlay(true); S = seed(); app.dataset.theme = "paper"; app.dataset.accent = "sumi"; $("#btnProfile").textContent = "AR";

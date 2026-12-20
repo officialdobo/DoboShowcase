@@ -48,11 +48,21 @@ window.DOBO_PROJECTS = [
     icon: "🧠"
   },
   {
+    name: "Locus",
+    tagline: "Interactive math formula lab: see each formula come alive on a live graph and build real visual intuition.",
+    audience: "Students",
+    tags: ["Math", "Formulas", "Visual Intuition"],
+    url: "https://locus.officialdobo.xyz",
+    color1: "#ff5ecf",
+    color2: "#33062a",
+    icon: "📐"
+  },
+  {
     name: "Harada64",
     tagline: "Break one big goal into 8 pillars and 64 daily actions with the Harada method, the 64-cell goal chart Shohei Ohtani filled out in high school.",
     audience: "Everyone",
     tags: ["Goal Setting", "Harada Method", "Habits"],
-    url: "https://harada64.vercel.app",
+    url: "https://harada64.officialdobo.xyz",
     guide: "harada64/",
     color1: "#ffb84a",
     color2: "#2e1c00",
