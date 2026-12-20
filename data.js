@@ -12,40 +12,10 @@ window.DOBO_PROJECTS = [
     tagline: "RSVP speed reader with cloud storage and multi-day analytics to track and improve your reading efficiency.",
     audience: "Everyone",
     tags: ["RSVP Reader", "Cloud Storage", "Analytics"],
-    url: "https://focalpoint-rsvp.web.app",
+    url: "https://focal-point.officialdobo.com",
     color1: "#8b6cff",
     color2: "#171036",
     icon: "👁️"
-  },
-  {
-    name: "Pomodoro Timer",
-    tagline: "Distraction-free Pomodoro timer to structure deep work sessions and keep your momentum going.",
-    audience: "Everyone",
-    tags: ["Pomodoro", "Focus", "Efficiency"],
-    url: "https://gen-lang-client-0991238328.firebaseapp.com/",
-    color1: "#c8ff3e",
-    color2: "#1d2a00",
-    icon: "⏱️"
-  },
-  {
-    name: "ShiftSync",
-    tagline: "Plan shifts, log hours, and estimate your paycheck in seconds.",
-    audience: "Workers",
-    tags: ["Scheduling", "Hours", "Pay"],
-    url: "#",
-    color1: "#ff6b4a",
-    color2: "#350f07",
-    icon: "🗓"
-  },
-  {
-    name: "CramCards",
-    tagline: "Make flashcards fast and study with spaced repetition.",
-    audience: "Students",
-    tags: ["Flashcards", "Study", "Memory"],
-    url: "#",
-    color1: "#3ee0ff",
-    color2: "#062a33",
-    icon: "🧠"
   },
   {
     name: "Locus",
