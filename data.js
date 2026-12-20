@@ -12,7 +12,7 @@ window.DOBO_PROJECTS = [
     tagline: "RSVP speed reader with cloud storage and multi-day analytics to track and improve your reading efficiency.",
     audience: "Everyone",
     tags: ["RSVP Reader", "Cloud Storage", "Analytics"],
-    url: "https://focal-point.officialdobo.com",
+    url: "https://focal-point.officialdobo.xyz",
     color1: "#8b6cff",
     color2: "#171036",
     icon: "👁️"
