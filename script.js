@@ -71,6 +71,12 @@
     if (focus) picks[i].focus();
     current = i;
     if (window.gsap && prev) {
+      // Stop unfinished fades first, so a quick sweep down the list can't leave old previews on screen.
+      previews.forEach((el) => {
+        gsap.killTweensOf(el);
+        gsap.killTweensOf($$(".preview__meta > *", el), "opacity,visibility"); // leaves the magnetic button's x/y alone
+        if (el !== prev && el !== next) { el.classList.remove("is-active"); gsap.set(el, { autoAlpha: 0 }); }
+      });
       gsap.to(prev, { autoAlpha: 0, y: -20, scale: 0.97, duration: 0.35, ease: "power2.in", onComplete: () => prev.classList.remove("is-active") });
       next.classList.add("is-active");
       gsap.fromTo(next, { autoAlpha: 0, y: 30, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, delay: 0.15, ease: "expo.out" });
