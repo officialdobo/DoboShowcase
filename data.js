@@ -37,6 +37,26 @@ window.DOBO_PROJECTS = [
     color1: "#ffb84a",
     color2: "#2e1c00",
     icon: "🎯"
+  },
+  {
+    name: "Keystone",
+    tagline: "Private essay and research paper builder: dump ideas, outline them, and write every section yourself. It never writes for you.",
+    audience: "Students",
+    tags: ["Essays", "Research Papers", "Works Offline"],
+    url: "https://keystone.officialdobo.xyz",
+    color1: "#4ad8c7",
+    color2: "#04231f",
+    icon: "✍️"
+  },
+  {
+    name: "Arithma",
+    tagline: "Mental math trainer with timed sprints, speed tricks to learn and drill, and stats that show where you slow down.",
+    audience: "Everyone",
+    tags: ["Mental Math", "Timed Sprints", "Progress Stats"],
+    url: "https://arithma.officialdobo.xyz",
+    color1: "#c8ff3e",
+    color2: "#1c2600",
+    icon: "🧮"
   }
 ];
 
