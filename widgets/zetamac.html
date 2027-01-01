@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zetamac</title>
+<style>
+  :root{--surface:#191919;--surface2:#191919;--line:#2f2f2f;--ink:#e9e9e7;--muted:#9b9a97;--accent:#8e9dff;--accent-soft:rgba(142,157,255,.07);--accent-ink:#121425;--track:#2f2f2f;color-scheme:dark}
+  @media (prefers-color-scheme: light){:root{--surface:#ffffff;--surface2:#ffffff;--line:#e6e5e1;--ink:#1f1f1d;--muted:#787774;--accent:#4f5fd6;--accent-soft:rgba(79,95,214,.05);--accent-ink:#ffffff;--track:#e9e8e4;color-scheme:light}}
+  html,body{margin:0;padding:0;background:var(--surface);}
+  body{color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Helvetica,Arial,sans-serif;}
+  *{box-sizing:border-box}
+  .shell{background:var(--surface)}
+
+  .wrap{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.3fr);gap:40px}
+  @media (max-width:720px){ .wrap{grid-template-columns:1fr} }
+  .card{padding:4px 0;background:var(--surface)}
+  .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 10px}
+  .clock{font-variant-numeric:tabular-nums;font-size:56px;font-weight:600;letter-spacing:-.02em;line-height:1;margin:4px 0 16px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;cursor:pointer;transition:transform .06s ease,border-color .15s ease}
+  button:hover{border-color:var(--muted)}
+  button:active{transform:scale(.97)}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;min-width:96px}
+  button.seg{padding:6px 10px;min-width:36px}
+  button.seg.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  select,input,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none}
+  select:focus,input:focus,textarea:focus{border-color:var(--accent)}
+  input::placeholder{color:var(--muted)}
+  input[type=number]{width:110px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+  .stat{padding:4px 0}
+  .stat b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .runs{display:flex;align-items:flex-end;gap:6px;height:90px;margin:16px 0 6px;padding:10px 0 0;border-bottom:1px solid var(--line)}
+  .runs .b{flex:1;max-width:28px;background:var(--accent);opacity:.45;border-radius:4px 4px 2px 2px;position:relative;min-height:6px}
+  .runs .b.best{opacity:1}
+  .runs .b i{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--muted)}
+  .empty{color:var(--muted);font-size:12px;align-self:center;margin:auto}
+  .small{font-size:12px;color:var(--muted)}
+  textarea{width:100%;resize:vertical}
+  #out{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;min-height:170px}
+  .spacer{height:12px}
+  .undo{background:none;border:none;color:var(--muted);padding:4px 6px;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="shell"><div class="wrap">
+  <section class="card">
+    <p class="label">Zetamac session</p>
+    <div class="clock" id="clock">0:00</div>
+    <div class="row">
+      <button class="primary" id="go">Start</button>
+      <button id="reset">Reset</button>
+    </div>
+    <div class="spacer"></div>
+    <p class="label">Mode</p>
+    <div class="row">
+      <select id="mode">
+        <option>Default, 120 s runs</option>
+        <option selected>Division focus, 120 s runs</option>
+        <option>Default, 60 s runs</option>
+        <option>Custom</option>
+      </select>
+    </div>
+    <div class="spacer"></div>
+    <p class="label">Log a run</p>
+    <div class="row">
+      <input id="score" type="number" min="0" inputmode="numeric" placeholder="Score">
+      <button id="add">Add run</button>
+      <button class="undo" id="undo">Undo last</button>
+    </div>
+    <p class="small">Type the score Zetamac shows at the end of each run, then press Enter.</p>
+  </section>
+
+  <section class="card">
+    <p class="label">This session</p>
+    <div class="runs" id="runs"><span class="empty">Runs show up here</span></div>
+    <div class="stats">
+      <div class="stat"><b id="n">0</b><span>Runs</span></div>
+      <div class="stat"><b id="best">0</b><span>Best</span></div>
+      <div class="stat"><b id="avg">0</b><span>Average</span></div>
+    </div>
+    <div class="spacer"></div>
+    <p class="label">How did it go</p>
+    <div class="row" id="felt">
+      <button class="seg" data-v="1">1</button><button class="seg" data-v="2">2</button>
+      <button class="seg" data-v="3">3</button><button class="seg" data-v="4">4</button>
+      <button class="seg" data-v="5">5</button>
+      <span class="small">1 rough, 5 great</span>
+    </div>
+    <div class="spacer"></div>
+    <input id="notes" style="width:100%" placeholder="Notes, like which operations were slow">
+    <div class="spacer"></div>
+    <p class="label">Paste this to Claude</p>
+    <textarea id="out" readonly></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="copy">Copy</button>
+      <button id="clear">New session</button>
+      <span class="small" id="msg"></span>
+    </div>
+  </section>
+</div></div>
+<script>
+(function(){
+  var KEY='zetamac-session-v1', mem={};
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||null }catch(e){ return mem[KEY]||null } }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(s)) }catch(e){ mem[KEY]=s } }
+  var today=new Date().toDateString();
+  var s=load();
+  if(!s||s.day!==today){ s={day:today,elapsed:0,startedAt:null,runs:[],felt:null,notes:'',mode:'Division focus, 120 s runs'} }
+  var $=function(id){return document.getElementById(id)};
+  function now(){return Date.now()}
+  function secs(){ return Math.floor((s.elapsed + (s.startedAt? now()-s.startedAt:0))/1000) }
+  function fmt(t){ var h=Math.floor(t/3600), m=Math.floor(t%3600/60), x=t%60;
+    return (h? h+':'+String(m).padStart(2,'0') : m)+':'+String(x).padStart(2,'0') }
+  function mins(){ var t=secs(); return t<60 && t>0 ? 1 : Math.round(t/60) }
+  function tick(){ $('clock').textContent=fmt(secs()); $('go').textContent=s.startedAt?'Pause':(s.elapsed?'Resume':'Start') }
+  function stats(){ var r=s.runs, n=r.length, best=n?Math.max.apply(null,r):0,
+      avg=n? Math.round(r.reduce(function(a,b){return a+b},0)/n*10)/10 : 0; return {n:n,best:best,avg:avg} }
+  function dateLabel(){ return new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) }
+  function render(){
+    var st=stats(); $('n').textContent=st.n; $('best').textContent=st.best; $('avg').textContent=st.avg;
+    var box=$('runs'); box.innerHTML='';
+    if(!st.n){ box.innerHTML='<span class="empty">Runs show up here</span>' }
+    s.runs.forEach(function(v){ var d=document.createElement('div'); d.className='b'+(v===st.best?' best':'');
+      d.style.height=Math.max(6, st.best? v/st.best*70 : 6)+'px'; d.innerHTML='<i>'+v+'</i>'; box.appendChild(d) });
+    [].forEach.call(document.querySelectorAll('#felt .seg'),function(b){ b.classList.toggle('on', String(s.felt)===b.dataset.v) });
+    if($('mode').value!==s.mode) $('mode').value=s.mode; if($('notes').value!==s.notes) $('notes').value=s.notes;
+    $('out').value=['Zetamac log','Date: '+dateLabel(),'Time: '+mins()+' min','Mode: '+s.mode,'Runs: '+st.n,
+      'Scores: '+(st.n? s.runs.join(', ') : 'none'),'Best: '+st.best,'Average: '+st.avg,
+      'Felt: '+(s.felt? s.felt+' of 5':'not set'),'Notes: '+(s.notes||'none')].join('\n');
+    tick(); save();
+  }
+  $('go').onclick=function(){ if(s.startedAt){ s.elapsed+=now()-s.startedAt; s.startedAt=null } else { s.startedAt=now() } render() };
+  $('reset').onclick=function(){ s.elapsed=0; s.startedAt=null; render() };
+  function add(){ var v=parseInt($('score').value,10); if(isNaN(v)||v<0) return; s.runs.push(v); $('score').value=''; $('score').focus(); render() }
+  $('add').onclick=add; $('score').addEventListener('keydown',function(e){ if(e.key==='Enter') add() });
+  $('undo').onclick=function(){ s.runs.pop(); render() };
+  [].forEach.call(document.querySelectorAll('#felt .seg'),function(b){ b.onclick=function(){ s.felt=+b.dataset.v; render() } });
+  $('mode').onchange=function(){ s.mode=this.value; render() };
+  $('notes').oninput=function(){ s.notes=this.value; render() };
+  $('copy').onclick=function(){
+    if(s.startedAt){ s.elapsed+=now()-s.startedAt; s.startedAt=null; render() }
+    var t=$('out'); t.focus(); t.select();
+    function ok(){ $('msg').textContent='Copied. Paste it to Claude.' }
+    function manual(){ $('msg').textContent='Press Cmd+C to copy.' }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t.value).then(ok, function(){ try{ document.execCommand('copy')? ok(): manual() }catch(e){ manual() } }) }
+    else { try{ document.execCommand('copy')? ok(): manual() }catch(e){ manual() } }
+  };
+  var armed=false;
+  $('clear').onclick=function(){
+    if(s.runs.length && !armed){ armed=true; this.textContent='Press again to clear'; var b=this; setTimeout(function(){ armed=false; b.textContent='New session' },3000); return }
+    armed=false; this.textContent='New session';
+    s={day:today,elapsed:0,startedAt:null,runs:[],felt:null,notes:'',mode:s.mode}; $('msg').textContent=''; render() };
+  setInterval(tick,250); render();
+})();
+</script>
+</body>
+</html>
